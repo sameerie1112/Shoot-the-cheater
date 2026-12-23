@@ -1,138 +1,771 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cheater Hunt</title>
-    <style>
-        body {
-            margin: 0;
-            padding: 0;
-            overflow: hidden;
-            background: #1a1a2e;
-            font-family: 'Arial Black', Gadget, sans-serif;
-            color: #fff;
-            user-select: none;
-            -webkit-user-select: none;
-            touch-action: manipulation;
-        }
-        #game-container {
-            width: 100vw;
-            height: 100vh;
-            position: relative;
-            background: linear-gradient(to bottom, #0f2027, #203a43, #2c5364);
-        }
-        #ui {
-            position: absolute;
-            top: 20px;
-            left: 20px;
-            right: 20px;
-            display: flex;
-            justify-content: space-between;
-            pointer-events: none;
-            z-index: 10;
-        }
-        .stat-box {
-            background: rgba(0, 0, 0, 0.7);
-            padding: 10px 20px;
-            border-radius: 10px;
-            border: 2px solid #ff4b2b;
-            font-size: 20px;
-        }
-        .sticker {
-            position: absolute;
-            width: 110px;
-            height: 110px;
-            cursor: crosshair;
-            transition: transform 0.1s;
-        }
-        .sticker:active {
-            transform: scale(0.8);
-        }
-        #message {
-            position: absolute;
-            bottom: 30px;
-            left: 50%;
-            transform: translateX(-50%);
-            font-size: 22px;
-            color: #ff4b2b;
-            text-shadow: 2px 2px #000;
-            pointer-events: none;
-            text-align: center;
-            width: 90%;
-            min-height: 40px;
-        }
-        #overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0,0,0,0.9);
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            z-index: 100;
-            text-align: center;
-            padding: 20px;
-            box-sizing: border-box;
-        }
-        button {
-            padding: 15px 30px;
-            font-size: 24px;
-            background: #ff4b2b;
-            color: white;
-            border: none;
-            cursor: pointer;
-            border-radius: 5px;
-            margin-top: 20px;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CHEATER HUNT</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --sky-top: #38bdf8;
+      --sky-bottom: #7dd3fc;
+      --grass-dark: #15803d;
+      --grass-light: #22c55e;
+      --dirt: #78350f;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 75%, #bae6fd 100%);
+      height: 100vh;
+      width: 100vw;
+      cursor: crosshair;
+      touch-action: manipulation;
+    }
+
+    .font-arcade {
+      font-family: 'Press Start 2P', monospace;
+    }
+
+    /* Clouds */
+    .cloud {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.92);
+      border-radius: 9999px;
+      box-shadow: 0 8px 0 rgba(0, 0, 0, 0.06);
+      pointer-events: none;
+      z-index: 2;
+      animation: drift linear infinite;
+    }
+    .cloud::before, .cloud::after {
+      content: '';
+      position: absolute;
+      background: rgba(255, 255, 255, 0.92);
+      border-radius: 9999px;
+    }
+    .cloud::before {
+      width: 50%;
+      height: 120%;
+      top: -55%;
+      left: 15%;
+    }
+    .cloud::after {
+      width: 40%;
+      height: 90%;
+      top: -35%;
+      right: 18%;
+    }
+
+    @keyframes drift {
+      from { transform: translateX(-220px); }
+      to { transform: translateX(calc(100vw + 220px)); }
+    }
+
+    /* Game Area & Scenery */
+    #game-stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .grass-layer {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 24vh;
+      min-height: 120px;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .grass-back {
+      position: absolute;
+      bottom: 48px;
+      left: -5%;
+      width: 110%;
+      height: 85px;
+      background: repeating-radial-gradient(circle at 30px 45px, var(--grass-dark) 0, var(--grass-dark) 32px, transparent 33px);
+      background-size: 60px 60px;
+      z-index: 18;
+      pointer-events: none;
+    }
+
+    .grass-front {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 68px;
+      background: linear-gradient(180deg, var(--grass-light) 0%, var(--grass-dark) 62%, var(--dirt) 62%, #451a03 100%);
+      border-top: 6px solid #16a34a;
+      z-index: 22;
+      pointer-events: none;
+      box-shadow: inset 0 6px 0 rgba(255,255,255,0.2);
+    }
+
+    .bush {
+      position: absolute;
+      bottom: 58px;
+      width: 110px;
+      height: 65px;
+      background: #15803d;
+      border-radius: 50% 50% 20% 20%;
+      border: 4px solid #14532d;
+      z-index: 21;
+      pointer-events: none;
+      box-shadow: inset -8px -8px 0 rgba(0,0,0,0.2), inset 8px 8px 0 rgba(74, 222, 128, 0.25);
+    }
+
+    /* Target Sprite */
+    .target {
+      position: absolute;
+      width: 108px;
+      height: 108px;
+      z-index: 12;
+      cursor: crosshair;
+      will-change: transform, left, top;
+      filter: drop-shadow(0 8px 10px rgba(0,0,0,0.35));
+      transition: filter 0.08s;
+      touch-action: manipulation;
+    }
+
+    @media (max-width: 640px) {
+      .target {
+        width: 86px;
+        height: 86px;
+      }
+    }
+
+    .target img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+      display: block;
+    }
+
+    .target.hit {
+      pointer-events: none;
+      filter: brightness(1.3) saturate(1.4) drop-shadow(0 0 18px #ef4444);
+    }
+
+    /* Floating Roast Bubble */
+    .roast-bubble {
+      position: absolute;
+      z-index: 40;
+      pointer-events: none;
+      background: #fef08a;
+      color: #0f172a;
+      border: 4px solid #0f172a;
+      border-radius: 16px;
+      padding: 8px 14px;
+      font-weight: 900;
+      font-size: 15px;
+      line-height: 1.25;
+      max-width: 280px;
+      text-align: center;
+      box-shadow: 4px 4px 0 #0f172a;
+      transform: translate(-50%, -100%);
+      animation: floatUpFade 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .roast-bubble.combo {
+      background: #ef4444;
+      color: #ffffff;
+      max-width: 340px;
+      font-size: 13px;
+      border-color: #fef08a;
+      box-shadow: 5px 5px 0 #0f172a;
+      animation: floatUpFade 2.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes floatUpFade {
+      0% { opacity: 0; transform: translate(-50%, -60%) scale(0.5) rotate(-4deg); }
+      15% { opacity: 1; transform: translate(-50%, -115%) scale(1.1) rotate(2deg); }
+      75% { opacity: 1; transform: translate(-50%, -155%) scale(1) rotate(-1deg); }
+      100% { opacity: 0; transform: translate(-50%, -195%) scale(0.92); }
+    }
+
+    /* Hit Splat Effect */
+    .splat {
+      position: absolute;
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fef08a 0%, #ef4444 55%, transparent 70%);
+      transform: translate(-50%, -50%) scale(0.3);
+      pointer-events: none;
+      z-index: 15;
+      animation: splatPop 0.35s ease-out forwards;
+    }
+
+    @keyframes splatPop {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.4); }
+      60% { opacity: 0.9; transform: translate(-50%, -50%) scale(1.5); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(1.9); }
+    }
+
+    /* Miss Ring */
+    .miss-ring {
+      position: absolute;
+      width: 36px;
+      height: 36px;
+      border: 3px solid rgba(255, 255, 255, 0.85);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 14;
+      animation: missPop 0.3s ease-out forwards;
+    }
+
+    @keyframes missPop {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.5); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(1.6); }
+    }
+
+    /* Arcade Button Style */
+    .arcade-btn {
+      box-shadow: 0 6px 0 #991b1b, 0 12px 20px rgba(0,0,0,0.3);
+      transition: transform 0.08s, box-shadow 0.08s;
+    }
+    .arcade-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #991b1b, 0 4px 10px rgba(0,0,0,0.3);
+    }
+
+    .screen-shake {
+      animation: shake 0.16s linear;
+    }
+    @keyframes shake {
+      0% { transform: translate(0, 0); }
+      25% { transform: translate(-5px, 3px); }
+      50% { transform: translate(5px, -3px); }
+      75% { transform: translate(-3px, -4px); }
+      100% { transform: translate(0, 0); }
+    }
+
+    /* Custom HUD */
+    .hud-box {
+      background: rgba(15, 23, 42, 0.88);
+      border: 3px solid #facc15;
+      box-shadow: 0 4px 0 rgba(0,0,0,0.45);
+    }
+  </style>
 </head>
 <body>
-<div id="game-container">
-    <div id="ui">
-        <div class="stat-box">Score: <span id="score">0</span></div>
-        <div class="stat-box">Time: <span id="time">15</span></div>
-    </div>
-    <div id="message"></div>
-    <div id="overlay">
-        <h1>CHEATER HUNT</h1>
-        <p>Shoot the cheater as many times as you can in 15 seconds!</p>
-        <button id="start-btn">START</button>
-    </div>
-</div>
+  <div id="game-stage">
+    <!-- Decorative Clouds -->
+    <div class="cloud" style="width: 140px; height: 42px; top: 12%; animation-duration: 28s; animation-delay: -5s;"></div>
+    <div class="cloud" style="width: 180px; height: 50px; top: 24%; animation-duration: 36s; animation-delay: -18s;"></div>
+    <div class="cloud" style="width: 110px; height: 34px; top: 8%; animation-duration: 24s; animation-delay: -12s;"></div>
 
-<script>
-    let score = 0;
-    let time = 15;
-    let gameInterval;
-    let timerInterval;
+    <!-- Sun -->
+    <div class="absolute top-6 right-8 sm:right-14 w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-yellow-300 border-4 border-yellow-100 shadow-[0_0_40px_rgba(253,224,71,0.85)] pointer-events-none z-10"></div>
 
-    const insults = [
-        "Oye randwa",
-        "Oye behan ke lode",
-        "Teri maa chut jaye",
-        "Bua chudani ke",
-        "Land buddhi hai tere mein aisi",
-        "Cheater number ek ka"
+    <!-- Top HUD -->
+    <div id="hud" class="hidden fixed top-0 left-0 right-0 z-30 p-3 sm:p-4 flex items-center justify-between gap-2 pointer-events-none">
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="hud-box rounded-xl px-3 py-2 text-white">
+          <div class="text-[9px] sm:text-[10px] font-arcade text-yellow-300">SCORE</div>
+          <div id="score-val" class="text-lg sm:text-2xl font-arcade text-white mt-1">0</div>
+        </div>
+        <div class="hud-box rounded-xl px-3 py-2 text-white">
+          <div class="text-[9px] sm:text-[10px] font-arcade text-red-400">MISS</div>
+          <div id="miss-val" class="text-lg sm:text-2xl font-arcade text-white mt-1">0</div>
+        </div>
+      </div>
+
+      <div class="hud-box rounded-xl px-4 py-2 text-center border-red-500">
+        <div class="text-[9px] sm:text-[10px] font-arcade text-sky-300">TIME</div>
+        <div id="timer-val" class="text-xl sm:text-2xl font-arcade text-yellow-300 mt-1">15</div>
+      </div>
+
+      <button id="mute-btn" class="pointer-events-auto hud-box rounded-xl p-3 text-white hover:bg-slate-800 active:scale-95 transition" title="Toggle Sound">
+        <svg id="sound-on-icon" class="w-6 h-6 text-yellow-300" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"></path>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"></path>
+        </svg>
+        <svg id="sound-off-icon" class="w-6 h-6 text-red-400 hidden" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"></path>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M23 9l-6 6M17 9l6 6"></path>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Dynamic Targets Container -->
+    <div id="targets-layer" class="absolute inset-0 z-10"></div>
+
+    <!-- Grass & Bushes -->
+    <div class="grass-back"></div>
+    <div class="bush" style="left: 4%;"></div>
+    <div class="bush" style="left: 28%; width: 130px; height: 75px;"></div>
+    <div class="bush" style="right: 26%; width: 120px; height: 70px;"></div>
+    <div class="bush" style="right: 3%;"></div>
+    <div class="grass-front flex items-center justify-center">
+      <span class="font-arcade text-[10px] sm:text-xs text-yellow-200/70 tracking-wider mt-6">CHEATER HUNT ARCADE</span>
+    </div>
+
+    <!-- Start Screen Overlay -->
+    <div id="start-screen" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 backdrop-blur-[2px] p-4">
+      <div class="w-full max-w-md bg-slate-900 border-4 border-yellow-400 rounded-3xl p-6 sm:p-8 text-center shadow-[0_12px_0_rgba(0,0,0,0.45)]">
+        <div class="inline-block bg-red-600 text-white font-arcade text-[10px] px-3 py-1 rounded-full mb-3 border-2 border-yellow-300">
+          RETRO ARCADE EDITION
+        </div>
+        <h1 class="font-arcade text-2xl sm:text-3xl text-yellow-300 leading-snug drop-shadow-[0_4px_0_#991b1b]">
+          CHEATER HUNT
+        </h1>
+
+        <div class="my-5 flex justify-center">
+          <div class="relative w-32 h-32 sm:w-36 sm:h-36 rounded-2xl bg-sky-200/20 border-4 border-dashed border-yellow-300/70 p-2 flex items-center justify-center">
+            <img id="preview-img" src="7CCCFADB-FF0E-4267-B204-0D54DB01328F.png" alt="Target Preview" class="w-full h-full object-contain drop-shadow-lg animate-bounce" />
+            <div class="absolute -top-3 -right-3 bg-red-500 text-white text-xs font-black px-2 py-1 rounded-lg border-2 border-white rotate-12">
+              TARGET
+            </div>
+          </div>
+        </div>
+
+        <p class="text-slate-100 font-bold text-base sm:text-lg mb-6">
+          You have <span class="text-yellow-300">15 seconds</span>. Shoot him.
+        </p>
+
+        <button id="start-btn" class="arcade-btn w-full bg-red-600 hover:bg-red-500 text-white font-arcade text-base sm:text-lg py-4 px-6 rounded-2xl border-4 border-yellow-300 cursor-pointer">
+          START HUNT
+        </button>
+      </div>
+    </div>
+
+    <!-- Game Over Overlay -->
+    <div id="gameover-screen" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+      <div class="w-full max-w-md bg-slate-900 border-4 border-red-500 rounded-3xl p-6 sm:p-8 text-center shadow-[0_12px_0_rgba(0,0,0,0.6)]">
+        <div class="font-arcade text-red-400 text-xs mb-2">TIME'S UP!</div>
+        <h2 class="font-arcade text-2xl sm:text-3xl text-yellow-300 mb-4">GAME OVER</h2>
+
+        <div class="grid grid-cols-2 gap-3 mb-5">
+          <div class="bg-slate-800 border-2 border-yellow-400 rounded-2xl p-3">
+            <div class="font-arcade text-[10px] text-slate-300">HITS</div>
+            <div id="final-score" class="font-arcade text-2xl sm:text-3xl text-green-400 mt-2">0</div>
+          </div>
+          <div class="bg-slate-800 border-2 border-slate-600 rounded-2xl p-3">
+            <div class="font-arcade text-[10px] text-slate-300">MISSES</div>
+            <div id="final-miss" class="font-arcade text-2xl sm:text-3xl text-red-400 mt-2">0</div>
+          </div>
+        </div>
+
+        <div class="bg-slate-800/90 border-2 border-red-500/80 rounded-2xl p-4 mb-6">
+          <div id="tier-title" class="font-arcade text-xs text-yellow-300 mb-2">TIER</div>
+          <p id="tier-comment" class="text-slate-200 text-sm sm:text-base font-bold mb-3"></p>
+          <div class="border-t border-slate-600 pt-3">
+            <p class="text-red-400 font-black text-base sm:text-lg leading-snug">
+              "Whatever the score is, you are still the worst fucking person."
+            </p>
+          </div>
+        </div>
+
+        <button id="restart-btn" class="arcade-btn w-full bg-red-600 hover:bg-red-500 text-white font-arcade text-sm sm:text-base py-4 px-6 rounded-2xl border-4 border-yellow-300 cursor-pointer">
+          PLAY AGAIN
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Image asset with inline SVG fallback if local file is missing
+    const TARGET_IMAGE_SRC = "7CCCFADB-FF0E-4267-B204-0D54DB01328F.png";
+    const FALLBACK_SVG = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="54" fill="#fde68a" stroke="#0f172a" stroke-width="6"/>
+        <circle cx="42" cy="50" r="8" fill="#0f172a"/>
+        <circle cx="78" cy="50" r="8" fill="#0f172a"/>
+        <path d="M35 80 Q60 98 85 80" stroke="#0f172a" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <text x="60" y="28" text-anchor="middle" font-family="Arial" font-weight="900" font-size="14" fill="#dc2626">CHEATER</text>
+      </svg>`
+    );
+
+    const previewImg = document.getElementById("preview-img");
+    previewImg.onerror = () => { previewImg.src = FALLBACK_SVG; };
+
+    // Exact insult phrases requested
+    const INSULTS = [
+      "Oye randwa!",
+      "Oye behan ke lode!",
+      "Teri maa chut jaye!",
+      "Bua chudani ke!",
+      "Land buddhi hai tere mein aisi!",
+      "Cheater number ek ka!"
     ];
 
-    function createSticker() {
-        const sticker = document.createElement('img');
-        sticker.src = 'Bhadwa.PNG';
-        sticker.onerror = function() {
-            this.src = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="%23ffcccc"/><circle cx="35" cy="45" r="5" fill="%23000"/><circle cx="65" cy="45" r="5" fill="%23000"/><path d="M 35 60 Q 50 70 65 60" fill="none" stroke="%23000" stroke-width="4"/></svg>';
-        };
-        sticker.className = 'sticker';
+    const FULL_COMBO_INSULT = "Oye randwa, oye behan ke lode, teri maa chut jaye, bua chudani ke, land buddhi hai tere mein aisi, cheater number ek ka.";
 
-        const x = Math.random() * (window.innerWidth - 110);
-        const y = window.innerHeight;
-        sticker.style.left = x + 'px';
-        sticker.style.top = y + 'px';
+    // Game State
+    const ROUND_SECONDS = 15;
+    let gameActive = false;
+    let score = 0;
+    let misses = 0;
+    let timeLeft = ROUND_SECONDS;
+    let timerInterval = null;
+    let spawnInterval = null;
+    let rafId = null;
+    let isMuted = false;
+    let targets = [];
+    let nextTargetId = 1;
 
-        const hit = (e) => {
-            e.preventDefault();
-            score++;
-            document
+    // DOM Elements
+    const stage = document.getElementById("game-stage");
+    const targetsLayer = document.getElementById("targets-layer");
+    const hud = document.getElementById("hud");
+    const scoreVal = document.getElementById("score-val");
+    const missVal = document.getElementById("miss-val");
+    const timerVal = document.getElementById("timer-val");
+    const startScreen = document.getElementById("start-screen");
+    const gameoverScreen = document.getElementById("gameover-screen");
+    const startBtn = document.getElementById("start-btn");
+    const restartBtn = document.getElementById("restart-btn");
+    const muteBtn = document.getElementById("mute-btn");
+    const soundOnIcon = document.getElementById("sound-on-icon");
+    const soundOffIcon = document.getElementById("sound-off-icon");
+    const finalScoreEl = document.getElementById("final-score");
+    const finalMissEl = document.getElementById("final-miss");
+    const tierTitleEl = document.getElementById("tier-title");
+    const tierCommentEl = document.getElementById("tier-comment");
+
+    // Web Audio API Sound Effects (no external audio files)
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playHitSound() {
+      if (isMuted) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        // Arcade pew
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "square";
+        osc.frequency.setValueAtTime(620, now);
+        osc.frequency.exponentialRampToValueAtTime(140, now + 0.14);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.15);
+
+        // Satisfying splat pop
+        const osc2 = ctx.createOscillator();
+        const gain2 = ctx.createGain();
+        osc2.type = "triangle";
+        osc2.frequency.setValueAtTime(220, now + 0.04);
+        osc2.frequency.exponentialRampToValueAtTime(65, now + 0.22);
+        gain2.gain.setValueAtTime(0.22, now + 0.04);
+        gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.23);
+        osc2.connect(gain2);
+        gain2.connect(ctx.destination);
+        osc2.start(now + 0.04);
+        osc2.stop(now + 0.23);
+      } catch (e) {}
+    }
+
+    function playMissSound() {
+      if (isMuted) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(150, now);
+        osc.frequency.linearRampToValueAtTime(95, now + 0.09);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.1);
+      } catch (e) {}
+    }
+
+    // Mute Toggle
+    muteBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      isMuted = !isMuted;
+      soundOnIcon.classList.toggle("hidden", isMuted);
+      soundOffIcon.classList.toggle("hidden", !isMuted);
+    });
+
+    // Spawn a floating/bouncing target head
+    function spawnTarget() {
+      if (!gameActive) return;
+
+      const stageW = window.innerWidth;
+      const stageH = window.innerHeight;
+      const size = stageW < 640 ? 86 : 108;
+
+      const spawnType = Math.random();
+      let x, y, vx, vy;
+
+      if (spawnType < 0.65) {
+        // Pop up from behind the grass
+        x = Math.random() * Math.max(40, stageW - size - 40) + 20;
+        y = stageH - 70;
+        vx = (Math.random() - 0.5) * 4.8;
+        vy = -(5.8 + Math.random() * 4.2);
+      } else if (spawnType < 0.825) {
+        // Enter from left side
+        x = -size;
+        y = Math.random() * (stageH * 0.5) + stageH * 0.15;
+        vx = 3.8 + Math.random() * 3.5;
+        vy = -(1.5 + Math.random() * 2.5);
+      } else {
+        // Enter from right side
+        x = stageW + 10;
+        y = Math.random() * (stageH * 0.5) + stageH * 0.15;
+        vx = -(3.8 + Math.random() * 3.5);
+        vy = -(1.5 + Math.random() * 2.5);
+      }
+
+      const el = document.createElement("div");
+      el.className = "target";
+      const img = document.createElement("img");
+      img.src = TARGET_IMAGE_SRC;
+      img.alt = "Target";
+      img.onerror = () => { img.src = FALLBACK_SVG; };
+      el.appendChild(img);
+
+      const targetObj = {
+        id: nextTargetId++,
+        el,
+        x,
+        y,
+        vx,
+        vy,
+        size,
+        rotation: 0,
+        vRot: (Math.random() - 0.5) * 2.2,
+        hit: false,
+        life: 0,
+        maxLife: 260 + Math.random() * 140
+      };
+
+      const handleHit = (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        if (!gameActive || targetObj.hit) return;
+        hitTarget(targetObj, e.clientX || (x + size / 2), e.clientY || (y + size / 2));
+      };
+
+      el.addEventListener("pointerdown", handleHit);
+      targetsLayer.appendChild(el);
+      targets.push(targetObj);
+    }
+
+    // Handle Target Hit
+    function hitTarget(t, clickX, clickY) {
+      t.hit = true;
+      t.el.classList.add("hit");
+      t.vy = -5.5;
+      t.vx = (Math.random() - 0.5) * 8;
+      t.vRot = (Math.random() > 0.5 ? 1 : -1) * 18;
+
+      score++;
+      scoreVal.textContent = score;
+      playHitSound();
+
+      // Subtle screen shake
+      stage.classList.remove("screen-shake");
+      void stage.offsetWidth;
+      stage.classList.add("screen-shake");
+
+      // Splat visual
+      const splat = document.createElement("div");
+      splat.className = "splat";
+      splat.style.left = `${clickX}px`;
+      splat.style.top = `${clickY}px`;
+      stage.appendChild(splat);
+      setTimeout(() => splat.remove(), 360);
+
+      // Roast text bubble (occasionally full combined line)
+      const isCombo = Math.random() < 0.22;
+      const text = isCombo
+        ? FULL_COMBO_INSULT
+        : INSULTS[Math.floor(Math.random() * INSULTS.length)];
+
+      const bubble = document.createElement("div");
+      bubble.className = "roast-bubble" + (isCombo ? " combo" : "");
+      bubble.textContent = text;
+      const clampedX = Math.max(120, Math.min(window.innerWidth - 120, clickX));
+      const clampedY = Math.max(110, clickY);
+      bubble.style.left = `${clampedX}px`;
+      bubble.style.top = `${clampedY}px`;
+      stage.appendChild(bubble);
+      setTimeout(() => bubble.remove(), isCombo ? 2650 : 1550);
+    }
+
+    // Miss click handler
+    stage.addEventListener("pointerdown", (e) => {
+      if (!gameActive) return;
+      if (e.target.closest("#hud") || e.target.closest("#start-screen") || e.target.closest("#gameover-screen")) {
+        return;
+      }
+      misses++;
+      missVal.textContent = misses;
+      playMissSound();
+
+      const ring = document.createElement("div");
+      ring.className = "miss-ring";
+      ring.style.left = `${e.clientX}px`;
+      ring.style.top = `${e.clientY}px`;
+      stage.appendChild(ring);
+      setTimeout(() => ring.remove(), 320);
+    });
+
+    // Animation Loop
+    function updateTargets() {
+      if (!gameActive) return;
+      const stageW = window.innerWidth;
+      const stageH = window.innerHeight;
+
+      for (let i = targets.length - 1; i >= 0; i--) {
+        const t = targets[i];
+        t.life++;
+
+        if (t.hit) {
+          // Gravity spin fall after hit
+          t.vy += 0.55;
+          t.x += t.vx;
+          t.y += t.vy;
+          t.rotation += t.vRot;
+        } else {
+          // Bouncy floating Duck Hunt movement
+          t.x += t.vx;
+          t.y += t.vy;
+          t.vy += 0.085; // light gravity arc
+          t.rotation += t.vRot;
+
+          // Bounce off side walls
+          if (t.x < 0 && t.vx < 0) t.vx *= -1;
+          if (t.x > stageW - t.size && t.vx > 0) t.vx *= -1;
+
+          // Bounce near top
+          if (t.y < 70 && t.vy < 0) t.vy *= -0.75;
+
+          // Bounce up again from grass once or twice
+          if (t.y > stageH - t.size - 30 && t.vy > 0 && t.life < t.maxLife) {
+            t.vy = -(5.5 + Math.random() * 3.5);
+          }
+        }
+
+        t.el.style.left = `${t.x}px`;
+        t.el.style.top = `${t.y}px`;
+        t.el.style.transform = `rotate(${t.rotation}deg)`;
+
+        // Remove if off-screen
+        if (t.y > stageH + 160 || t.x < -t.size - 160 || t.x > stageW + 160) {
+          t.el.remove();
+          targets.splice(i, 1);
+        }
+      }
+
+      rafId = requestAnimationFrame(updateTargets);
+    }
+
+    // Start Game
+    function startGame() {
+      getAudioCtx();
+      score = 0;
+      misses = 0;
+      timeLeft = ROUND_SECONDS;
+      scoreVal.textContent = "0";
+      missVal.textContent = "0";
+      timerVal.textContent = String(ROUND_SECONDS);
+
+      // Clear previous targets
+      targets.forEach(t => t.el.remove());
+      targets = [];
+
+      startScreen.classList.add("hidden");
+      gameoverScreen.classList.add("hidden");
+      hud.classList.remove("hidden");
+
+      gameActive = true;
+
+      // Immediate initial spawns
+      spawnTarget();
+      setTimeout(spawnTarget, 350);
+
+      spawnInterval = setInterval(() => {
+        if (targets.filter(t => !t.hit).length < 5) {
+          spawnTarget();
+        }
+      }, 650);
+
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        timerVal.textContent = String(timeLeft);
+        if (timeLeft <= 5) {
+          timerVal.classList.add("text-red-400");
+        } else {
+          timerVal.classList.remove("text-red-400");
+        }
+        if (timeLeft <= 0) {
+          endGame();
+        }
+      }, 1000);
+
+      rafId = requestAnimationFrame(updateTargets);
+    }
+
+    // End Game
+    function endGame() {
+      gameActive = false;
+      clearInterval(timerInterval);
+      clearInterval(spawnInterval);
+      cancelAnimationFrame(rafId);
+
+      hud.classList.add("hidden");
+      finalScoreEl.textContent = String(score);
+      finalMissEl.textContent = String(misses);
+
+      if (score <= 5) {
+        tierTitleEl.textContent = "TIER: 0-5 HITS (STORM TROOPER)";
+        tierCommentEl.textContent = "Even with a massive target floating right in front of your eyes, you barely hit anything. Embarrassing.";
+      } else if (score <= 12) {
+        tierTitleEl.textContent = "TIER: 6-12 HITS (AVERAGE HATER)";
+        tierCommentEl.textContent = "Decent aim, got a few good hits in. Still nowhere near enough to make up for the audacity.";
+      } else {
+        tierTitleEl.textContent = "TIER: 13+ HITS (SHARPSHOOTER)";
+        tierCommentEl.textContent = "Okay sniper, you absolutely cooked him. Zero mercy. Respect the rage.";
+      }
+
+      gameoverScreen.classList.remove("hidden");
+    }
+
+    startBtn.addEventListener("click", startGame);
+    restartBtn.addEventListener("click", startGame);
+  </script>
+</body>
+</html>
